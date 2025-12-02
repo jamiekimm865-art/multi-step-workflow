@@ -1,0 +1,10 @@
+# Prefect 服务器配置
+api:
+  host: 0.0.0.0
+  port: 4200
+
+ui:
+  enabled: true
+
+database:
+  connection_url: "sqlite+aiosqlite:///./prefect.db"

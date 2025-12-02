@@ -1,0 +1,52 @@
+services:
+  api:
+    build:
+      context: .  # 项目根目录
+      dockerfile: api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PREFECT_API_URL=http://prefect:4200/api
+    depends_on:
+      - algorithm1
+      - algorithm2
+      - prefect
+    networks:
+      - workflow-network
+
+  # 算法服务 1
+  algorithm1:
+    build:
+      context: ./algorithm1
+      dockerfile: Dockerfile
+    networks:
+      - workflow-network
+
+  # 算法服务 2
+  algorithm2:
+    build:
+      context: ./algorithm2
+      dockerfile: Dockerfile
+    networks:
+      - workflow-network
+
+# Prefect 3.x 服务器（已验证可用的配置）
+  prefect:
+    image: prefecthq/prefect:3.6.4-python3.11
+    ports:
+      - "4200:4200"  # 确保端口映射正确
+    command: prefect server start --host 0.0.0.0 --port 4200
+    environment:
+      - PREFECT_SERVER_API_HOST=0.0.0.0
+      - PREFECT_SERVER_API_PORT=4200
+    networks:
+      - workflow-network
+    volumes:
+      - prefect_data:/var/lib/prefect
+
+networks:
+  workflow-network:
+    driver: bridge
+
+volumes:
+  prefect_data:
